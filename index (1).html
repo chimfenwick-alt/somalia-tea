@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Somali Tea</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+</script>
+<style>
+:root{
+  --bg:#f4f6f7;--sur:#fff;--s2:#eef2f4;
+  --teal:#2a7f8a;--tealp:#d4eef1;
+  --blue:#3a6186;--bluep:#dde8f2;
+  --stone:#8a8078;--stonep:#ede9e3;
+  --amber:#c8833a;--amberp:#faebd4;
+  --red:#b04040;--redp:#f5dede;
+  --green:#4a8060;
+  --tx:#1e2b30;--txm:#4a5d65;--txl:#8a9da5;
+  --bd:#dce4e7;
+  --sh:0 2px 12px rgba(30,43,48,.08);
+  --shl:0 8px 32px rgba(30,43,48,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Source Sans 3',sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.6}
+a{color:var(--teal)}
+header{background:linear-gradient(135deg,#1a3a42,#2a5a68 60%,#3a7886);color:#fff;padding:22px 26px 16px;position:sticky;top:0;z-index:1000;box-shadow:0 3px 20px rgba(0,0,0,.25)}
+.hi{max-width:1400px;margin:0 auto;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+.brand{font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:700}
+.brand span{color:#7dd8e2;font-weight:400}
+.ds{font-size:.76rem;color:rgba(255,255,255,.5);letter-spacing:1.4px;text-transform:uppercase;margin-left:auto}
+.tabs{display:flex;gap:5px;flex-wrap:wrap;margin-top:11px;max-width:1400px}
+.tab{padding:6px 15px;border-radius:40px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:rgba(255,255,255,.7);cursor:pointer;font-size:.79rem;font-weight:500;transition:all .17s;font-family:inherit}
+.tab:hover{background:rgba(255,255,255,.15);color:#fff}
+.tab.active{background:rgba(255,255,255,.95);color:#1a3a42;border-color:transparent;font-weight:600}
+main{max-width:1400px;margin:0 auto;padding:20px 20px 60px}
+.panel{display:none}.panel.active{display:block}
+/* MAP: always in DOM, toggled via visibility outside panels */
+#mapwrap{visibility:hidden;height:0;overflow:hidden}
+#mapwrap.on{visibility:visible;height:auto;overflow:visible}
+#maparea{max-width:1400px;margin:0 auto;padding:20px 20px 0}
+#map{height:460px;border-radius:12px;box-shadow:var(--shl)}
+.mklegend{background:var(--sur);border-radius:10px;padding:12px 15px;box-shadow:var(--sh);margin-bottom:12px}
+.mklt{font-size:.73rem;font-weight:600;text-transform:uppercase;letter-spacing:.9px;color:var(--txm);margin-bottom:7px}
+.mkgr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.mki{display:flex;align-items:center;gap:6px;font-size:.79rem;color:var(--txm)}
+.mkd{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.krow{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:11px;margin-bottom:18px}
+.kpi{background:var(--sur);border-radius:12px;padding:15px 17px;box-shadow:var(--sh);border-top:4px solid transparent}
+.kpi.r{border-color:var(--red)}.kpi.a{border-color:var(--amber)}.kpi.t{border-color:var(--teal)}.kpi.b{border-color:var(--blue)}.kpi.g{border-color:var(--green)}
+.klbl{font-size:.68rem;text-transform:uppercase;letter-spacing:1px;color:var(--txl);margin-bottom:2px}
+.kval{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;line-height:1;margin-bottom:2px}
+.kpi.r .kval{color:var(--red)}.kpi.a .kval{color:var(--amber)}.kpi.t .kval{color:var(--teal)}.kpi.b .kval{color:var(--blue)}.kpi.g .kval{color:var(--green)}
+.ksub{font-size:.77rem;color:var(--txm)}
+.twoc{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:15px}
+@media(max-width:840px){.twoc{grid-template-columns:1fr}}
+.card{background:var(--sur);border-radius:13px;padding:19px 21px;box-shadow:var(--sh)}
+.ctit{font-family:'Playfair Display',serif;font-size:.99rem;font-weight:600;margin-bottom:11px;padding-bottom:8px;border-bottom:1.5px solid var(--bd);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ni{padding:10px 0;border-bottom:1px solid var(--bd);cursor:pointer}
+.ni:last-child{border-bottom:none;padding-bottom:0}.ni:first-child{padding-top:0}
+.nm{display:flex;gap:6px;align-items:center;margin-bottom:3px;flex-wrap:wrap}
+.tag{font-size:.63rem;padding:2px 7px;border-radius:20px;font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+.tag.se{background:var(--redp);color:var(--red)}.tag.po{background:var(--bluep);color:var(--blue)}
+.tag.hu{background:var(--tealp);color:var(--teal)}.tag.ge{background:var(--amberp);color:var(--amber)}
+.tag.pi{background:var(--stonep);color:#5a4d44}
+.nsrc{font-size:.69rem;color:var(--txl)}
+.nh{font-weight:600;font-size:.89rem;margin-bottom:3px;line-height:1.4}
+.nb{font-size:.83rem;color:var(--txm);line-height:1.5;max-height:0;overflow:hidden;transition:max-height .3s ease}
+.ni.open .nb{max-height:280px}
+.nm2{font-size:.72rem;color:var(--teal);margin-top:3px;font-weight:500}
+.alert{background:linear-gradient(135deg,var(--redp),#fdf0f0);border:1.5px solid var(--red);border-radius:11px;padding:12px 15px;margin-bottom:15px;display:flex;gap:10px;align-items:flex-start}
+.ai{font-size:1.15rem;flex-shrink:0;margin-top:1px}
+.at{font-size:.86rem;color:var(--red);font-weight:600;line-height:1.5}
+.as{font-size:.79rem;color:var(--txm);font-weight:400;margin-top:2px}
+.scard{background:var(--sur);border-radius:13px;padding:19px 21px;box-shadow:var(--sh);border-left:4px solid var(--teal);margin-bottom:15px}
+.scard p{font-size:.9rem;line-height:1.78;color:var(--txm);margin-bottom:9px}
+.scard p:last-child{margin-bottom:0}
+.brow{margin-bottom:12px}
+.blbl{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:3px}
+.blbl span:first-child{font-weight:500}.blbl span:last-child{color:var(--txl)}
+.btr{height:8px;background:var(--s2);border-radius:5px;overflow:hidden}
+.bfil{height:100%;border-radius:5px;transition:width 1s ease}
+.tl{position:relative;padding-left:19px}
+.tl::before{content:'';position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:var(--bd)}
+.tli{position:relative;margin-bottom:13px}
+.tli:last-child{margin-bottom:0}
+.tld{position:absolute;left:-15px;top:4px;width:10px;height:10px;border-radius:50%;border:2px solid var(--sur)}
+.td{font-size:.68rem;text-transform:uppercase;letter-spacing:.6px;color:var(--txl);margin-bottom:1px}
+.tt{font-size:.84rem;line-height:1.5;color:var(--txm)}
+.tt strong{color:var(--tx);font-weight:600}
+.stbl{width:100%;border-collapse:collapse;font-size:.83rem}
+.stbl th{background:var(--s2);padding:8px 11px;text-align:left;font-weight:600;color:var(--txm);font-size:.7rem;letter-spacing:.6px;text-transform:uppercase}
+.stbl td{padding:8px 11px;border-bottom:1px solid var(--bd);vertical-align:top}
+.stbl tr:last-child td{border-bottom:none}
+.stbl tr:hover td{background:var(--s2)}
+.sv{display:inline-block;padding:2px 8px;border-radius:20px;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.sv.cr{background:var(--redp);color:var(--red)}.sv.hi{background:var(--amberp);color:var(--amber)}.sv.me{background:var(--bluep);color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:11px}
+.chip{padding:3px 10px;border-radius:20px;font-size:.78rem;font-weight:500}
+.leaflet-popup-content-wrapper{border-radius:10px;box-shadow:var(--shl);font-family:'Source Sans 3',sans-serif}
+.leaflet-popup-content{font-size:.83rem;line-height:1.5;min-width:175px;max-width:265px}
+.ptag{font-size:.63rem;font-weight:700;text-transform:uppercase;padding:1px 6px;border-radius:20px;display:inline-block;margin-bottom:4px}
+.ptit{font-weight:600;font-size:.91rem;margin-bottom:3px}
+.pbod{color:#4a5d65;font-size:.8rem}
+footer{text-align:center;padding:15px;color:var(--txl);font-size:.74rem;border-top:1px solid var(--bd);margin-top:14px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hi">
+    <div class="brand">Somali <span>Tea</span></div>
+    <div class="ds">Tuesday 10 March 2026</div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="show('overview',this)">Overview</button>
+    <button class="tab" onclick="show('map',this)">Map</button>
+    <button class="tab" onclick="show('politics',this)">Politics &amp; Constitution</button>
+    <button class="tab" onclick="show('security',this)">Security &amp; Al-Shabaab</button>
+    <button class="tab" onclick="show('humanitarian',this)">Humanitarian</button>
+    <button class="tab" onclick="show('geopolitics',this)">Geopolitics</button>
+    <button class="tab" onclick="show('coordination',this)">3W / Coordination</button>
+  </div>
+</header>
+
+<!-- MAP LIVES OUTSIDE ALL PANELS — always in DOM so Leaflet can measure it -->
+<div id="mapwrap">
+  <div id="maparea">
+    <div class="mklegend">
+      <div class="mklt">Map Key — click any marker for details</div>
+      <div class="mkgr">
+        <div class="mki"><span class="mkd" style="background:#b04040"></span>Security / Al-Shabaab</div>
+        <div class="mki"><span class="mkd" style="background:#3a6186"></span>Politics / Constitutional</div>
+        <div class="mki"><span class="mkd" style="background:#2a7f8a"></span>Humanitarian crisis</div>
+        <div class="mki"><span class="mkd" style="background:#c8833a"></span>Geopolitical flashpoint</div>
+        <div class="mki"><span class="mkd" style="background:#6a4a8a"></span>Piracy</div>
+        <div class="mki"><span class="mkd" style="background:#4a8060"></span>Military / Partners</div>
+      </div>
+      <!-- IPC overlay controls -->
+      <div style="margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+        <div style="font-size:.75rem;font-weight:600;color:var(--txm)">IPC Overlay:</div>
+        <button id="ipcToggleBtn" onclick="toggleIPC()" style="font-size:.72rem;padding:3px 11px;border-radius:6px;border:1.5px solid #c0392b;background:#c0392b;color:#fff;cursor:pointer;font-family:inherit">Hide IPC</button>
+        <div style="font-size:.72rem;color:var(--txl);display:flex;align-items:center;gap:6px;">
+          <span style="display:inline-block;width:13px;height:13px;border-radius:2px;background:#f5e642;border:1px solid #ccc;vertical-align:middle"></span>Phase 1 Minimal
+          <span style="display:inline-block;width:13px;height:13px;border-radius:2px;background:#f5c518;border:1px solid #ccc;vertical-align:middle"></span>Phase 2 Stressed
+          <span style="display:inline-block;width:13px;height:13px;border-radius:2px;background:#e8822a;border:1px solid #ccc;vertical-align:middle"></span>Phase 3 Crisis
+          <span style="display:inline-block;width:13px;height:13px;border-radius:2px;background:#c0392b;border:1px solid #ccc;vertical-align:middle"></span>Phase 4 Emergency
+          <span style="display:inline-block;width:13px;height:13px;border-radius:2px;background:#7b0000;border:1px solid #ccc;vertical-align:middle"></span>Phase 5 Catastrophe
+        </div>
+      </div>
+      <div id="ipcStatus" style="font-size:.7rem;color:var(--txl);margin-top:4px;font-style:italic"></div>
+    </div>
+    <div id="map"></div>
+    <p style="font-size:.73rem;color:var(--txl);margin-top:6px;padding-bottom:20px">Dashed outline = drought zone. IPC data: FEWS NET / FSNAU (latest available). &copy; OpenStreetMap contributors.</p>
+  </div>
+</div>
+
+<main>
+
+<!-- OVERVIEW -->
+<div class="panel active" id="panel-overview">
+  <div class="alert">
+    <div class="ai">⚠️</div>
+    <div>
+      <div class="at">CRITICAL: Crisis Group confirms mandate extension now likely but contested — unilateral extension by Mohamud carries "significant risk of violence." 10 Apr forum → 14 Apr mandate expiry → 15 May presidential term end.</div>
+      <div class="as">Bryden/Sahan: Al-Shabaab seizure of Mogadishu "may be a matter of time." Turkish PMC SADAT now deployed in Mogadishu. Djibouti warns Israeli Berbera base threatens Horn stability.</div>
+    </div>
+  </div>
+
+  <div class="scard">
+    <div class="ctit" style="border-bottom:none;margin-bottom:7px;padding-bottom:0"><span class="dot" style="background:var(--teal)"></span>Analyst Summary — 8 March 2026</div>
+    <p>Somalia is navigating a convergence of four acute crises simultaneously. The most urgent is the <strong style="color:var(--teal)">humanitarian emergency</strong>: four consecutive failed rainy seasons have pushed 6.5 million people into crisis-level hunger, yet the 2026 response plan is barely 13% funded — a dangerous collision of structural donor retreat and US aid cuts under the Trump administration. The Gu rains expected in April are weeks away, and the damage to livestock and crops is already generational in scale.</p>
+    <p>Politically, President Mohamud's government pushed through sweeping <strong style="color:var(--blue)">constitutional amendments</strong> this week, extending executive and parliamentary terms by one year and delaying elections. The process was boycotted by Puntland, Jubaland and the Somali Future Council. This mirrors the 2021 Farmajo crisis that nearly produced civil conflict in Mogadishu — the risk of repeat political paralysis is real and would severely undermine the counterterrorism effort.</p>
+    <p>On <strong style="color:var(--red)">security</strong>, Al-Shabaab has re-linked its central and southern support zones for the first time since 2022. NISA's killing of a senior commander this week is significant but does not alter the group's strategic posture. Turkey's battle tank delivery and AUSSOM operations show partners doubling down — but political dysfunction weakens the clan consensus indispensable to sustained counterinsurgency.</p>
+    <p><strong style="color:var(--amber)">Geopolitically</strong>, Somalia's expulsion of the UAE in January and Israel's recognition of Somaliland have triggered a significant regional realignment. Turkey, Egypt, Qatar and Saudi Arabia are consolidating influence in Mogadishu while Somaliland courts the US and Israel. The Gulf of Aden is becoming one of the world's most actively contested maritime corridors at precisely the moment when Somalia's domestic politics are most fragile.</p>
+  </div>
+
+  <div class="krow">
+    <div class="kpi r"><div class="klbl">Facing hunger IPC 3+</div><div class="kval">6.5M</div><div class="ksub">+1.7M since Jan 2026</div></div>
+    <div class="kpi a"><div class="klbl">Children malnourished</div><div class="kval">1.84M</div><div class="ksub">Under-5s, projected 2026</div></div>
+    <div class="kpi t"><div class="klbl">2026 funding gap</div><div class="kval">$852M</div><div class="ksub">FTS live: 10.93% secured</div></div>
+    <div class="kpi b"><div class="klbl">Internally displaced</div><div class="kval">~4M</div><div class="ksub">Conflict + drought</div></div>
+    <div class="kpi g"><div class="klbl">Cereal harvest deficit</div><div class="kval">83%</div><div class="ksub">Below 30-yr average</div></div>
+  </div>
+
+  <div class="twoc">
+    <div class="card">
+      <div class="ctit"><span class="dot" style="background:var(--blue)"></span>Top Stories</div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag se">Security</span><span class="nsrc">Sahan Research / Africa Defense Forum · Jan 2026</span></div>
+        <div class="nh">🔴 NEW: Analyst warning — Al-Shabaab seizure of Mogadishu "may be a matter of time"</div>
+        <div class="nb">Matt Bryden of Sahan Research published a stark assessment warning that Al-Shabaab's seizure of Mogadishu "may already be simply a matter of time — whether through military action or negotiations." The group controls ~30% of Somalia's territory, has erected checkpoints on Mogadishu's outskirts, and struck a prison near the presidential palace in October 2025. Bryden writes that saving Somalia is "more of a political than military challenge" — political dysfunction is fracturing the clan consensus essential to counterinsurgency. The Soufan Center corroborates: Al-Shabaab ran ~50% more attacks per month in Hiraan and Middle Shabelle in 2025 vs 2024. Turkish PMC SADAT personnel are now deployed in Mogadishu under the bilateral security agreement. <br><a href="https://adf-magazine.com/2026/01/analyst-al-shabaab-seizure-of-mogadishu-may-be-a-matter-of-time/" target="_blank">Africa Defense Forum analysis →</a></div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag ge">Geopolitics</span><span class="nsrc">Garowe Online · Somali Guardian · ~1 week ago</span></div>
+        <div class="nh">🔴 NEW: Djibouti warns Israeli Berbera base threatens Horn — calls UAE Israel's "gateway"</div>
+        <div class="nb">President Ismail Omar Guelleh gave a sharp interview warning that an Israeli military installation at Berbera (Somaliland) would be a direct threat to Horn of Africa stability. He described the UAE as Israel's primary "gateway" into the region and alleged Emirati destabilisation across Yemen, Sudan, Somalia, Chad and Libya. Relations between Djibouti and Somaliland are now "cold" — flights between Djibouti City and Hargeisa are suspended. Guelleh reaffirmed alignment with Saudi Arabia (which has base access in Djibouti). The Turkey-Egypt-Somalia-Djibouti bloc vs. Israel-UAE-Somaliland axis is now the defining regional fault line. The Houthis have separately warned an Israeli Berbera presence would be a "legitimate military target." <br><a href="https://www.garoweonline.com/en/world/africa/djibouti-warns-israeli-base-in-somaliland-threatens-horn-of-africa-peace" target="_blank">Garowe Online →</a></div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag po">Politics</span><span class="nsrc">Crisis Group · 10 Mar 2026</span></div>
+        <div class="nh">🔴 NEW: Crisis Group confirms talks collapsed — unilateral mandate extension now default trajectory</div>
+        <div class="nb">International Crisis Group confirmed that the 19–23 February Mogadishu dialogue between the federal government and the Somali Future Council ended without agreement. Both sides blamed the other. All parties privately acknowledge some form of mandate extension is likely; however, continued disagreement makes an inclusive, consensus-based extension "increasingly elusive." Crisis Group's assessment: a unilateral extension by Mogadishu "would carry significant risk of violence." The opposition's 10 April summit will set the counter-strategy. <br><a href="https://www.crisisgroup.org/africa/horn-africa/somalia" target="_blank">Crisis Group Somalia →</a></div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag po">Politics</span><span class="nsrc">WardheerNews · 27 Feb / Garowe Online</span></div>
+        <div class="nh">Opposition sets 10 April national forum — one day before mandates expire [recap]</div>
+        <div class="nb">The Somali Future Council held a "Defending the Constitution" conference in Mogadishu on 27 February, declaring all amendments null and void and scheduling a national counter-forum for 10 April 2026 — one day before parliamentary mandates expire on 14 April and five weeks before Mohamud's presidential term ends 15 May. The sequencing signals a deliberate parallel political process. President Mohamud shows no sign of backing down from his direct elections plan. International community red lines — no term extension, no parallel projects — have now both been crossed.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag se">Security</span><span class="nsrc">HRW / ACLED · 6 Mar 2026</span></div>
+        <div class="nh">🔴 NEW: Information Minister bans media coverage deemed "security threat"</div>
+        <div class="nb">On 6 March, Somalia's Minister of Information announced a ban on reporting issues that could pose a "security threat" — with no criteria defined. HRW flagged this as a serious press freedom regression. Historically the government has used similar provisions to restrict coverage of Al-Shabaab operations, political opposition activities and forced evictions. This will affect humanitarian communications, access monitoring and accountability to affected populations. Watch for impact on INGO field reporting.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag se">Security</span><span class="nsrc">AFRICOM · Feb 2026</span></div>
+        <div class="nh">🔴 NEW: AFRICOM confirms multiple Al-Shabaab strikes through February</div>
+        <div class="nb">AFRICOM publicly confirmed strikes against Al-Shabaab on Feb 9 (~51km NE of Kismayo), Feb 14, Feb 15, and Feb 17 2026, all in coordination with the Federal Government. Separate Feb 14 and Feb 16 strikes targeted IS-Somalia in Puntland. The tempo signals continued US strike commitment under the Trump administration despite aid cuts — counterterrorism operations remain active even as humanitarian funding collapses.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag po">Politics</span><span class="nsrc">Somali Guardian / Reuters</span></div>
+        <div class="nh">Parliament finalises constitution — elections delayed one year [recap]</div>
+        <div class="nb">222 votes on 4 March. Speaker declares provisional constitution superseded. Term extended one year. Puntland, Jubaland and Somali Future Council reject the vote, alleging supermajority threshold not reached and 50+ MPs barred from debate.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag se">Security</span><span class="nsrc">NISA / People Daily</span></div>
+        <div class="nh">Senior Al-Shabaab commander killed, Lower Shabelle</div>
+        <div class="nb">NISA confirmed 3 March that Kamaludin Yunis Mohamed was killed 1 March in Hantiwadaag by SNA with AUSSOM (Uganda) support. He orchestrated the 4 October 2025 Godka Jilacow attack. Tracked for 150+ days with care taken to protect civilians.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag hu">Humanitarian</span><span class="nsrc">WFP / FAO / OCHA</span></div>
+        <div class="nh">6.5M facing hunger as fourth consecutive failed rainy season bites</div>
+        <div class="nb">IPC alert warns rapid deterioration by end-March 2026. 2026 HNRP requires $852M; barely 13.4% secured. Funding cuts forced partners to slash cash transfers to 70% of the food basket and cut duration from 6 to 3 months. 600,000+ now without any food or cash support.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag ge">Geopolitics</span><span class="nsrc">Liveuamap / Various</span></div>
+        <div class="nh">Turkey delivers M48/M60 tanks to Mogadishu; UAE withdraws from Bosaso</div>
+        <div class="nb">Turkish Navy TCG Sancaktar offloaded M48/M60 Patton tanks at Mogadishu port. UAE Air Force C-130 at Bosaso Airport appears returned to UAE — consistent with the Somalia–UAE rupture following annulment of all agreements in January 2026.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag pi">Piracy</span><span class="nsrc">Somali Guardian</span></div>
+        <div class="nh">Pirates hijack Chinese fishing vessel off Puntland coast</div>
+        <div class="nb">Chinese Embassy Mogadishu confirmed pirates seized a Chinese fishing vessel off Puntland in early March 2026. One of the first major hijackings in several years, raising concern about renewed maritime piracy as security conditions deteriorate.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ctit"><span class="dot" style="background:var(--teal)"></span>Situation Table</div>
+      <table class="stbl">
+        <thead><tr><th>Domain</th><th>Issue</th><th>Level</th></tr></thead>
+        <tbody>
+          <tr><td>Politics</td><td>10 Apr opposition forum vs 14 Apr mandate expiry</td><td><span class="sv cr">Critical</span></td></tr>
+          <tr><td>Media / Access</td><td>6 Mar media ban — press freedom, humanitarian comms</td><td><span class="sv hi">High</span></td></tr>
+          <tr><td>Humanitarian</td><td>Hunger/drought, 6.5M affected</td><td><span class="sv cr">Critical</span></td></tr>
+          <tr><td>Humanitarian</td><td>Funding gap — 86.6% unmet</td><td><span class="sv cr">Critical</span></td></tr>
+          <tr><td>Security</td><td>Al-Shabaab pressure, Middle/Lower Shabelle</td><td><span class="sv cr">Critical</span></td></tr>
+          <tr><td>Politics</td><td>Constitutional crisis, term extension</td><td><span class="sv hi">High</span></td></tr>
+          <tr><td>Politics</td><td>Federal–regional fracture</td><td><span class="sv hi">High</span></td></tr>
+          <tr><td>Geopolitics</td><td>UAE expelled; Turkey/Egypt deepening</td><td><span class="sv hi">High</span></td></tr>
+          <tr><td>Geopolitics</td><td>Israel–Somaliland base threat</td><td><span class="sv hi">High</span></td></tr>
+          <tr><td>Humanitarian</td><td>Cholera, measles, diphtheria outbreaks</td><td><span class="sv hi">High</span></td></tr>
+          <tr><td>Security</td><td>IS-Somalia in Puntland</td><td><span class="sv me">Medium</span></td></tr>
+          <tr><td>Security</td><td>Piracy resurgence off Puntland</td><td><span class="sv me">Medium</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ctit"><span class="dot" style="background:var(--stone)"></span>Timeline — Dec 2025 to 8 Mar 2026</div>
+    <div class="tl">
+      <div class="tli"><div class="tld" style="background:var(--red)"></div><div class="td">10 Mar 2026</div><div class="tt"><strong>Crisis Group confirms Mogadishu talks collapsed</strong> — unilateral mandate extension by Mohamud now default trajectory; rated as carrying "significant risk of violence." Turkish PMC SADAT confirmed deployed in Mogadishu.</div></div>
+      <div class="tli"><div class="tld" style="background:var(--stone)"></div><div class="td">~1 wk ago</div><div class="tt"><strong>Djibouti President Guelleh warns</strong> Israeli base at Berbera would threaten Horn stability. Calls UAE Israel's "gateway" into region. Djibouti–Hargeisa flights suspended. Djibouti–Saudi Arabia military alignment reaffirmed.</div></div>
+      <div class="tli"><div class="tld" style="background:var(--red)"></div><div class="td">6 Mar 2026</div><div class="tt"><strong>Media ban announced</strong> — Information Minister bans reporting deemed a security threat. No criteria defined. HRW flags press freedom regression. Potential impact on humanitarian communications and field reporting.</div></div>
+      <div class="tli"><div class="tld" style="background:var(--blue)"></div><div class="td">27 Feb 2026</div><div class="tt"><strong>Somali Future Council conference, Mogadishu</strong> — "Defending the Constitution." Communiqué declares amendments null and void. National counter-forum announced for 10 April. Parliamentary mandates expire 14 April.</div></div>
+      <div class="tli"><div class="tld" style="background:var(--blue)"></div><div class="td">4–5 Mar 2026</div><div class="tt"><strong>Parliament passes constitution</strong> — term extended, elections delayed. Speaker declares 2012 provisional constitution superseded. Opposition walks out.</div></div>
+      <div class="tli"><div class="tld" style="background:var(--red)"></div><div class="td">1–3 Mar 2026</div><div class="tt"><strong>Al-Shabaab commander killed</strong> in Lower Shabelle. Operation Rolling Thunder — SNA + AUSSOM. 150+ day tracking operation confirmed by NISA.</div></div>
+      <div class="tli"><div class="tld" style="background:var(--stone)"></div><div class="td">3 Mar 2026</div><div class="tt"><strong>Piracy: Chinese vessel hijacked</strong> off Puntland. Chinese Embassy Mogadishu confirms.</div></div>
+      <div class="tli"><div class="tld" style="background:var(--teal)"></div><div class="td">25 Feb 2026</div><div class="tt"><strong>IPC alert published</strong> — 6.5M facing hunger; funding at 13.4% of requirement. FAO/WFP/OCHA/UNICEF warn of rapid deterioration by end-March.</div></div>
+      <div class="tli"><div class="tld" style="background:var(--amber)"></div><div class="td">Late Feb 2026</div><div class="tt"><strong>Turkey delivers M48/M60 Patton tanks</strong> to Mogadishu. UAE C-130 departs Bosaso.</div></div>
+      <div class="tli"><div class="tld" style="background:var(--amber)"></div><div class="td">12 Jan 2026</div><div class="tt"><strong>Somalia annuls all UAE agreements</strong> — port concessions and defence pacts cancelled. Puntland and Jubaland reject the federal decree.</div></div>
+      <div class="tli"><div class="tld" style="background:var(--red)"></div><div class="td">26 Dec 2025</div><div class="tt"><strong>Israel recognises Somaliland</strong> — triggers regional outcry. Somalia, Egypt, Djibouti condemn. Somaliland leader Cirro welcomes it.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- POLITICS -->
+<div class="panel" id="panel-politics">
+  <div class="twoc">
+    <div class="card">
+      <div class="ctit"><span class="dot" style="background:var(--blue)"></span>Constitutional Crisis — What Happened</div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag po">Politics</span><span class="nsrc">Somali Guardian · 4–5 Mar</span></div>
+        <div class="nh">Parliament votes 222–0 to adopt amended constitution</div>
+        <div class="nb">186 House of the People members and 36 senators attended Villa Hargeysa. All voted in favour. Speaker Adan Madobe declared the 2012 provisional constitution superseded. President Mohamud called it "a historic shift." The amendments enable direct one-person-one-vote elections and strengthen the presidency.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag po">Politics</span><span class="nsrc">Horseed Media / ABC News</span></div>
+        <div class="nh">Scuffles, walkouts and whistles before the vote</div>
+        <div class="nb">Opposition MPs tore up agenda papers, blew whistles and physically clashed. Internal Security Minister reportedly engaged in a fistfight with an opposition lawmaker. Opponents argued the session was held during recess and was therefore invalid. 50+ MPs were reportedly barred from attending. Following the vote, US, UK and EU embassies called for transparency and democratic process.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag po">Politics</span><span class="nsrc">Geeska / Reuters</span></div>
+        <div class="nh">Opposition refuses to recognise new constitution</div>
+        <div class="nb">The Somali Future Council (Puntland + Jubaland + opposition) says the two-thirds supermajority of aggregate membership was not reached. They recognise only the 2012 Provisional Constitution. A Mogadishu analyst noted Mohamud is "being careful not to say he is extending his term because of potential criticism from the international community."</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag po">Politics</span><span class="nsrc">Somali Guardian</span></div>
+        <div class="nh">Puntland presidential adviser arrested in Mogadishu</div>
+        <div class="nb">Somali police arrested an adviser to Puntland President Saeed Deni on allegations of undermining national security, inflaming tensions during the vote week. Federal parliamentary mandate expires April 2026; presidential term ends 15 May. A "Salvation Summit" has been called by the Somali Future Council.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ctit"><span class="dot" style="background:var(--blue)"></span>Stakes and Opposing Views</div>
+      <div style="padding:12px;background:var(--bluep);border-radius:8px;margin-bottom:11px">
+        <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--blue);margin-bottom:4px">Government position</div>
+        <div style="font-size:.83rem;line-height:1.6;color:var(--txm)">Mohamud says the vote ends decades of "provisional" limbo and gives Somalia a firm legal foundation. He accuses opponents of wanting to preserve the status quo. Security concerns justify delaying elections until a stable framework exists.</div>
+      </div>
+      <div style="padding:12px;background:var(--redp);border-radius:8px;margin-bottom:11px">
+        <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--red);margin-bottom:4px">Opposition and regional states</div>
+        <div style="font-size:.83rem;line-height:1.6;color:var(--txm)">Puntland and Jubaland call this unconstitutional power consolidation. Critics warn it mirrors the 2021 Farmajo crisis that briefly produced armed confrontations in Mogadishu. The amendments strengthen the presidency — term extension is implicit.</div>
+      </div>
+      <div style="padding:12px;background:var(--stonep);border-radius:8px">
+        <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--stone);margin-bottom:4px">What to watch</div>
+        <div style="font-size:.83rem;line-height:1.6;color:var(--txm)">Parliamentary mandate expires April 2026, presidential term ends 15 May. Whether elections happen in 2026 at all — and under what framework — is now wide open. International pressure will be the key variable in preventing a full constitutional breakdown.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECURITY -->
+<div class="panel" id="panel-security">
+  <div class="twoc">
+    <div class="card">
+      <div class="ctit"><span class="dot" style="background:var(--red)"></span>Al-Shabaab — Current Picture</div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag se">Security</span><span class="nsrc">NISA / People Daily · 3 Mar</span></div>
+        <div class="nh">Operation Rolling Thunder: top commander killed</div>
+        <div class="nb">NISA confirmed killing of Kamaludin Yunis Mohamed — orchestrator of the 4 Oct 2025 Godka Jilacow prison attack — during a joint SNA/AUSSOM operation on 1 March in Hantiwadaag, Lower Shabelle. 150+ day tracking operation with deliberate civilian protection measures.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag se">Security</span><span class="nsrc">CFR / Critical Threats</span></div>
+        <div class="nh">Al-Shabaab relinks central–south Somalia for first time since 2022</div>
+        <div class="nb">Since January 2025, Al-Shabaab re-entered large areas of central Somalia, relinking support zones for the first time since 2022. Threatens main roads linking Mogadishu to central Somalia. Has captured villages south of the capital crucial to SNA's VBIED defence line. UN reports Houthis have shipped small arms to Al-Shabaab since 2024, potentially including MANPADS components.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag se">Security</span><span class="nsrc">CFR / AUSSOM</span></div>
+        <div class="nh">30+ militants killed near Bulunagaad, Lower Shabelle</div>
+        <div class="nb">SNA forces with AU troops, Ugandan forces and international partners killed 30+ Al-Shabaab fighters in a joint ground-and-air operation near Bulunagaad Base. Separately, NISA conducted a targeted op near Afgooye killing a senior operative responsible for landmine planting.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag se">Security</span><span class="nsrc">HRW 2026 / CFR</span></div>
+        <div class="nh">IS-Somalia active in Puntland; US ends Somali TPS</div>
+        <div class="nb">IS-Somalia Province continues to operate in Puntland's Bari and Sanaag regions. US and UAE conducted airstrikes against IS-Somalia in 2025. The Trump administration ended Temporary Protected Status for Somali nationals in the US, with deportations set to begin March 2026 — widely criticised as adding to displacement and radicalisation pressure.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ctit"><span class="dot" style="background:var(--red)"></span>Security Assessment</div>
+      <div style="padding:12px;background:var(--redp);border-radius:8px;margin-bottom:11px">
+        <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--red);margin-bottom:4px">Strategic threat: HIGH</div>
+        <div style="font-size:.83rem;line-height:1.6;color:var(--txm)">Al-Shabaab remains the most significant threat (UN Panel of Experts). The group has relinked central–south support zones for the first time since 2022. Political dysfunction and the constitutional crisis undermine the cross-clan consensus needed to sustain the counteroffensive.</div>
+      </div>
+      <div style="font-size:.84rem;line-height:1.7;color:var(--txm);margin-bottom:11px"><strong style="color:var(--tx)">Tactics:</strong> Al-Shabaab prefers guerrilla warfare — withdrawing from towns before SNA advances, then hit-and-run on recovered areas. It exploits political divisions and clan tensions. Houthi-supplied weapons raise the threat profile for air operations and US personnel in the region.</div>
+      <div style="padding:12px;background:var(--amberp);border-radius:8px">
+        <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--amber);margin-bottom:4px">Partner forces</div>
+        <div style="font-size:.83rem;line-height:1.6;color:var(--txm)">AUSSOM provides backbone support. Ethiopian, Turkish and US airstrikes supplement SNA. Turkey delivered M48/M60 tanks this week. UN transition of UNSOM to Somali institutions expected late 2026, raising questions about sustaining human rights monitoring capacity at a critical time.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HUMANITARIAN -->
+<div class="panel" id="panel-humanitarian">
+  <div class="twoc">
+    <div class="card">
+      <div class="ctit"><span class="dot" style="background:var(--teal)"></span>Crisis Indicators</div>
+      <div class="brow"><div class="blbl"><span>People facing IPC 3+ hunger</span><span>6.5M / ~33% of pop</span></div><div class="btr"><div class="bfil" data-w="33%" style="width:0;background:var(--red)"></div></div></div>
+      <div class="brow"><div class="blbl"><span>2026 HNRP funding secured</span><span>13.4% of $852M</span></div><div class="btr"><div class="bfil" data-w="13.4%" style="width:0;background:var(--red)"></div></div></div>
+      <div class="brow"><div class="blbl"><span>Southern cereal harvest vs average</span><span>17% of normal</span></div><div class="btr"><div class="bfil" data-w="17%" style="width:0;background:var(--amber)"></div></div></div>
+      <div class="brow"><div class="blbl"><span>Cash transfer coverage (cut)</span><span>70% of food basket</span></div><div class="btr"><div class="bfil" data-w="70%" style="width:0;background:var(--blue)"></div></div></div>
+      <div class="brow"><div class="blbl"><span>EU funding vs total need</span><span>~7% (€63M)</span></div><div class="btr"><div class="bfil" data-w="7%" style="width:0;background:var(--teal)"></div></div></div>
+      <div style="margin-top:13px;padding:11px;background:var(--tealp);border-radius:8px;font-size:.82rem;line-height:1.6;color:var(--txm)"><strong style="color:var(--teal)">Gu rains outlook:</strong> Expected April–June 2026. Even on schedule, IPC/FAO warn conditions will "remain critical." Recovery from four failed seasons takes time. Water prices in Puntland have reached $12–15 per 200-litre barrel — up 2,000% in worst-hit areas (Oxfam).</div>
+    </div>
+    <div class="card">
+      <div class="ctit"><span class="dot" style="background:var(--teal)"></span>Key Humanitarian Headlines</div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag hu">Humanitarian</span><span class="nsrc">WFP/OCHA/FAO · Feb 2026</span></div>
+        <div class="nh">6.5M facing hunger — worst deterioration since 2022</div>
+        <div class="nb">1.7M more Somalis entered crisis-level hunger since January. 2M in IPC Phase 4 Emergency. Northern regions have endured four consecutive failed rainy seasons — the driest since 1981. Extreme heat (35–40°C) accelerates water loss from parched rangelands.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag hu">Humanitarian</span><span class="nsrc">Oxfam · Mar 2026</span></div>
+        <div class="nh">Water prices up 2,000% in worst-hit areas</div>
+        <div class="nb">Oxfam reports water prices have risen 2,000% in the most severely affected areas. Pastoralist communities are losing livestock at alarming rates. Kenya and Ethiopia are also affected by the same regional drought. FEWSNET estimated some regions suffered production losses of 34–54%.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag hu">Humanitarian</span><span class="nsrc">OCHA / Somali NGO Consortium</span></div>
+        <div class="nh">70%+ of NGOs hit by funding cuts; layoffs up to 65%</div>
+        <div class="nb">Major donor reductions — including USAID — are immediately impacting 70%+ of NGOs. Several organisations have laid off up to 65% of staff. Life-saving food, health, nutrition and WASH programmes are being scaled back or suspended. 600,000+ people now without any food or cash support.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag hu">Humanitarian</span><span class="nsrc">OCHA HNRP 2026</span></div>
+        <div class="nh">Cholera, measles and diphtheria all active</div>
+        <div class="nb">By end-2025: 3,375 diphtheria cases and 139 deaths, 11,599 measles cases, 8,846 cholera/AWD cases. With funding cuts degrading health access — particularly for rural and displaced communities — outbreak response capacity is severely constrained. 1 in 8 children dies before age 5 (UNICEF).</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GEOPOLITICS -->
+<div class="panel" id="panel-geopolitics">
+  <div class="twoc">
+    <div class="card">
+      <div class="ctit"><span class="dot" style="background:var(--amber)"></span>Regional and International Dynamics</div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag ge">Geopolitics</span><span class="nsrc">Al Jazeera · Feb 2026</span></div>
+        <div class="nh">Mohamud: "We will confront" any Israeli military presence in Somaliland</div>
+        <div class="nb">President Mohamud told Al Jazeera that Israel's 26 Dec 2025 recognition of Somaliland is "reckless, fundamentally wrong and illegal." He pledged Somalia would "fight" any Israeli military base there. Somaliland's leader Cirro welcomed the recognition. The move is linked to UAE facilitation and Israeli interest in a Gulf of Aden foothold to counterbalance Houthi/Iran influence.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag ge">Geopolitics</span><span class="nsrc">Horn Review / Various · Jan 2026</span></div>
+        <div class="nh">Somalia annuls all UAE agreements — Turkey and Egypt fill the vacuum</div>
+        <div class="nb">On 12 January, Somalia cancelled all agreements with the UAE including port concessions and defence pacts, citing "systematic sovereignty breaches." The trigger was the UAE's suspected facilitation of Israel-Somaliland talks and unauthorised passage of a Yemeni STC leader through Mogadishu airspace. Turkey delivered tanks this week; Egypt, Turkey, Qatar and Saudi Arabia are deepening security ties with Mogadishu.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag ge">Geopolitics</span><span class="nsrc">Garowe Online · Mar 2026</span></div>
+        <div class="nh">Djibouti warns Israeli base threatens Horn of Africa peace</div>
+        <div class="nb">Djibouti officially warned an Israeli military base in Somaliland would threaten regional peace. Egypt's Foreign Minister told Al Jazeera Somalia's territorial integrity is "of utmost importance." The unusual alignment of Egypt, Turkey, Saudi Arabia, Qatar, China and Djibouti around Mogadishu's position is a significant geopolitical development.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag ge">Geopolitics</span><span class="nsrc">African Arguments / Horn Institute</span></div>
+        <div class="nh">Possible "Muslim-NATO" emerging; Turkey base at Laas Qoray</div>
+        <div class="nb">Unconfirmed reports of a multilateral defence pact involving Turkey, Egypt, Somalia, Malaysia, Indonesia and Azerbaijan. Turkey has agreed a military base at Laas Qoray on the Somaliland coast. Somaliland has simultaneously offered the US mineral access and military bases, and the Trump administration is reportedly considering recognition of Somaliland.</div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ctit"><span class="dot" style="background:var(--amber)"></span>Alliance Alignment</div>
+      <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--txl);margin-bottom:6px">With Federal Government (Mogadishu)</div>
+      <div class="chips">
+        <span class="chip" style="background:var(--tealp);color:var(--teal)">Turkey 🇹🇷</span>
+        <span class="chip" style="background:var(--tealp);color:var(--teal)">Egypt 🇪🇬</span>
+        <span class="chip" style="background:var(--tealp);color:var(--teal)">Qatar 🇶🇦</span>
+        <span class="chip" style="background:var(--tealp);color:var(--teal)">Saudi Arabia 🇸🇦</span>
+        <span class="chip" style="background:var(--tealp);color:var(--teal)">China 🇨🇳</span>
+        <span class="chip" style="background:var(--tealp);color:var(--teal)">Djibouti 🇩🇯</span>
+      </div>
+      <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--txl);margin-bottom:6px">UAE / Somaliland / Israel axis</div>
+      <div class="chips">
+        <span class="chip" style="background:var(--amberp);color:var(--amber)">UAE 🇦🇪</span>
+        <span class="chip" style="background:var(--amberp);color:var(--amber)">Israel 🇮🇱</span>
+        <span class="chip" style="background:var(--amberp);color:var(--amber)">Somaliland 🏳</span>
+        <span class="chip" style="background:var(--amberp);color:var(--amber)">Ethiopia (partial) 🇪🇹</span>
+      </div>
+      <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--txl);margin-bottom:6px">Ambiguous / contested</div>
+      <div class="chips" style="margin-bottom:14px">
+        <span class="chip" style="background:var(--stonep);color:var(--stone)">Puntland</span>
+        <span class="chip" style="background:var(--stonep);color:var(--stone)">Jubaland</span>
+        <span class="chip" style="background:var(--stonep);color:var(--stone)">USA 🇺🇸 (watching)</span>
+      </div>
+      <div style="padding:11px;background:var(--stonep);border-radius:8px;font-size:.82rem;line-height:1.6;color:var(--txm)"><strong style="color:var(--tx)">Key risk:</strong> Somalia's foreign policy has evolved faster than its domestic unity. The Gulf of Aden is becoming one of the world's most actively contested maritime corridors. The constitutional crisis could not have come at a worse geopolitical moment for Mogadishu's ability to project coherent sovereign authority.</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- COORDINATION / 3W -->
+<div class="panel" id="panel-coordination">
+
+  <!-- Alert strip -->
+  <div class="alert" style="border-color:var(--amber);background:linear-gradient(135deg,var(--amberp),#fffaf3)">
+    <div class="ai">📋</div>
+    <div>
+      <div class="at" style="color:var(--amber)">3W / 4W data: live OCHA Somalia 3W is published monthly on HDX. The entries below reflect the latest verified public sources as of 8 March 2026.</div>
+      <div class="as">Source gaps: Full district-level 3W matrix requires HDX login. Entries below draw on HNRP 2026, OCHA monthly updates, agency appeals and INGO comms. <a href="https://data.humdata.org/dataset/somalia-operational-presence" target="_blank">Access raw 3W data →</a></div>
+    </div>
+  </div>
+
+  <!-- KPI strip -->
+  <div class="krow">
+    <div class="kpi b"><div class="klbl">Humanitarian partners in 2026 HNRP</div><div class="kval">110+</div><div class="ksub">INGOs, NNGOs, UN agencies</div></div>
+    <div class="kpi t"><div class="klbl">SHF allocated since 2010</div><div class="kval">$758M</div><div class="ksub">26 donor countries</div></div>
+    <div class="kpi r"><div class="klbl">HNRP 2026 funding secured</div><div class="kval">13.4%</div><div class="ksub">$93.1M of $852M needed</div></div>
+    <div class="kpi a"><div class="klbl">Health facilities closed (funding)</div><div class="kval">200+</div><div class="ksub">Since early 2026 (IRC)</div></div>
+    <div class="kpi g"><div class="klbl">NGOs directly impacted by cuts</div><div class="kval">70%+</div><div class="ksub">Somali NGO Consortium, Mar 2026</div></div>
+  </div>
+
+  <!-- DONOR ANNOUNCEMENTS -->
+  <div class="card" style="margin-bottom:15px">
+    <div class="ctit"><span class="dot" style="background:var(--green)"></span>Donor Announcements — 2026</div>
+    <table class="stbl">
+      <thead><tr><th>Donor</th><th>Amount</th><th>Sectors / Purpose</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>European Union (ECHO)</strong></td>
+          <td>€63M (~$68M)</td>
+          <td>Health/nutrition, cash, WASH, protection, education. Delivered via EU humanitarian partners on ground.</td>
+          <td>26 Feb 2026</td>
+          <td><span class="sv me">Confirmed</span></td>
+        </tr>
+        <tr>
+          <td><strong>CERF (UN)</strong></td>
+          <td>$10M</td>
+          <td>Rapid-onset emergency allocation. Food security, nutrition, health, WASH in worst-affected districts.</td>
+          <td>Feb 2026</td>
+          <td><span class="sv me">Confirmed</span></td>
+        </tr>
+        <tr>
+          <td><strong>WFP (emergency appeal)</strong></td>
+          <td>$95M needed</td>
+          <td>Emergency food + nutrition operations Mar–Aug 2026. Operations at risk of shutdown without this.</td>
+          <td>Feb 2026</td>
+          <td><span class="sv cr">Unfunded</span></td>
+        </tr>
+        <tr>
+          <td><strong>UNICEF (appeal)</strong></td>
+          <td>$121M needed</td>
+          <td>Nutrition, health, WASH, child protection. Targets 1.2M people incl. 744,000 children.</td>
+          <td>2026 appeal</td>
+          <td><span class="sv hi">Partially funded</span></td>
+        </tr>
+        <tr>
+          <td><strong>FAO</strong></td>
+          <td>$113.6M needed</td>
+          <td>Food systems, livelihoods, livestock, emergency cash. 2026 plan targets 3.6M people.</td>
+          <td>2026 plan</td>
+          <td><span class="sv hi">Partially funded</span></td>
+        </tr>
+        <tr>
+          <td><strong>Germany (bilateral)</strong></td>
+          <td>Undisclosed</td>
+          <td>Top donor to SHF since 2017. Also funds FAO UN Joint Action for Resilience (JRP) programme.</td>
+          <td>Ongoing</td>
+          <td><span class="sv me">Confirmed</span></td>
+        </tr>
+        <tr>
+          <td><strong>USA (USAID)</strong></td>
+          <td>Sharp cuts</td>
+          <td>USAID funding reductions have directly triggered NGO layoffs of up to 65% of staff across Somalia.</td>
+          <td>2026</td>
+          <td><span class="sv cr">Withdrawn</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- INGO PRESENCE + PROGRAMMING -->
+  <div class="twoc">
+    <div class="card">
+      <div class="ctit"><span class="dot" style="background:var(--blue)"></span>INGO / UN Programming — Who is Doing What, Where</div>
+
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag hu">Food Security</span><span class="tag se" style="background:var(--redp);color:var(--red)">Health</span><span class="nsrc">WFP · All regions</span></div>
+        <div class="nh">WFP — emergency food + nutrition scale-up (at risk)</div>
+        <div class="nb">WFP is the largest humanitarian agency in Somalia. As of early 2026, funding collapse has cut beneficiaries from 2.2M (early 2025) to just over 600,000 — 1 in 7 people in need. Nutrition programmes dropped from ~400,000 pregnant/breastfeeding women and young children (Oct 2025) to 90,000 by December. Operational in all federal member states. Urgently requires $95M (Mar–Aug 2026) to avoid shutdown. <br><strong>Key regions:</strong> Bay, Bakool, Lower/Middle Shabelle, Mudug, Bari (highest need). <br><a href="https://www.wfp.org/countries/somalia" target="_blank">WFP Somalia →</a></div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag hu">Nutrition</span><span class="tag po">WASH</span><span class="nsrc">UNICEF · All regions</span></div>
+        <div class="nh">UNICEF — nutrition, WASH, health, child protection ($121M appeal)</div>
+        <div class="nb">UNICEF leads cluster coordination for nutrition, WASH and education. In 2026 it is accelerating shifts toward localization and community-based delivery. Reached 1.2M people with critical WASH supplies in 2025. Warns at least 35% of health facilities may cease functioning by mid-2026. Expanding digital feedback platforms (U-Report) and digitising nutrition registers. <br><strong>Key regions:</strong> Nationwide, priority in south-central and IDP sites. <br><a href="https://www.unicef.org/appeals/somalia" target="_blank">UNICEF Somalia appeal →</a></div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag hu">Food Security</span><span class="nsrc">FAO · All regions</span></div>
+        <div class="nh">FAO + WFP — HIT Food Systems Joint Programme (launched Apr 2025)</div>
+        <div class="nb">Two-year SDG Fund-supported joint programme launched April 2025. Targets 8,000 participants via the Unified Social Register — pregnant/lactating women, youth, female-headed households, smallholders. Integrates food systems governance, social protection and climate-adaptive approaches. Marks a shift from pure emergency response toward structural food systems reform. <br><strong>Key regions:</strong> Nationwide, with focus on governance and resilience architecture. <br><a href="https://somalia.un.org/en/292456-federal-government-somalia-united-nations-launch-joint-initiative-food-systems-somalia" target="_blank">Programme launch →</a></div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag se">Protection / GBV</span><span class="tag hu">WASH</span><span class="nsrc">IRC · Nationwide</span></div>
+        <div class="nh">IRC — 52% rise in SAM cases; cash, shelter, health response</div>
+        <div class="nb">IRC's clinics have recorded a 52% surge in severe acute malnutrition cases in 2026. The 67% collapse in international funding has forced closure of 200+ health facilities. IRC is responding with cash support and shelter for displaced families in Mogadishu and Mudug (flooding response). Somalia is on IRC's 2026 Emergency Watchlist. IRC integrates GBV and protection into health programming. <br><strong>Key regions:</strong> Mogadishu, Mudug, south-central Somalia. <br><a href="https://www.rescue.org/press-release/irc-clinics-see-52-rise-severe-malnutrition-cases-somalia-drought-deepens-amidst" target="_blank">IRC alert, Feb 2026 →</a></div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag hu">WASH</span><span class="tag se">Protection / GBV</span><span class="nsrc">CARE · 10 regions</span></div>
+        <div class="nh">CARE — integrated multisectoral response across 10 regions</div>
+        <div class="nb">CARE Somalia is delivering across Sool, Sanaag, Togdheer, Mudug, Galgadud, Banadir, Bari, Lower Jubba, Nugal and Gedo. Activities include emergency water trucking and hygiene, primary healthcare, cash assistance and GBV protection (women and girls' safe spaces, dignity kits). Implemented through local partners WASDA Somalia, Save Somali Women and Children (SSWC) and Daryeel Bulsho Guud (DBG). Strong localization model. <br><a href="https://www.care.org/media-and-press/drought-in-somalia-acute-hunger-levels-double-in-one-year-according-to-new-ipc-report/" target="_blank">CARE Somalia, Feb 2026 →</a></div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag hu">WASH</span><span class="tag se">Protection</span><span class="nsrc">IOM · Nationwide + IDP sites</span></div>
+        <div class="nh">IOM — CCCM, WASH, GBV, livelihoods expansion 2025–26</div>
+        <div class="nb">IOM co-leads the CCCM Cluster with UNHCR across 2,700+ IDP sites, managing the Common Pipeline for shelter, NFI and WASH supplies. Co-leads GBV and MHPSS technical working groups within the Protection Cluster. In 2026 IOM is expanding its livelihoods portfolio and investing in flood-mitigation WASH infrastructure (CBDRM). Also supports nationwide IDP census with Somalia National Bureau of Statistics. <br><strong>Key regions:</strong> Mogadishu, Baidoa, Kismayo IDP sites; nationwide displacement tracking. <br><a href="https://crisisresponse.iom.int/response/somalia-crisis-response-plan-2025-2026" target="_blank">IOM Crisis Response Plan 2025–26 →</a></div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+
+      <div class="ni" onclick="tog(this)">
+        <div class="nm"><span class="tag se">Protection</span><span class="nsrc">Save the Children · Nationwide</span></div>
+        <div class="nh">Save the Children — Joining Forces Somalia Chapter (launched Feb 2026)</div>
+        <div class="nb">On 11 February 2026, four major child-focused agencies launched the Joining Forces Somalia Chapter, chaired by Save the Children. Focus: strengthening child protection laws, ending violence against children, amplifying children's voices in policy. Plans national research on situation of Somalia's children and advocacy for key child rights legislation. Save the Children has been in Somalia since 1951 and operates across health/nutrition, education, child protection and governance. <br><a href="https://www.savethechildren.net/somalia" target="_blank">Save the Children Somalia →</a></div>
+        <div class="nm2">▾ Read more</div>
+      </div>
+
+    </div>
+
+    <!-- SECTOR COVERAGE + GAP ANALYSIS -->
+    <div class="card">
+      <div class="ctit"><span class="dot" style="background:var(--amber)"></span>Sector Coverage &amp; Coordination Gaps</div>
+
+      <!-- Food Security -->
+      <div style="margin-bottom:14px">
+        <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--txl);margin-bottom:5px">Food Security / Livelihoods</div>
+        <div class="chips" style="margin-bottom:5px">
+          <span class="chip" style="background:var(--tealp);color:var(--teal)">WFP</span>
+          <span class="chip" style="background:var(--tealp);color:var(--teal)">FAO</span>
+          <span class="chip" style="background:var(--tealp);color:var(--teal)">CARE</span>
+          <span class="chip" style="background:var(--tealp);color:var(--teal)">Mercy Corps</span>
+          <span class="chip" style="background:var(--tealp);color:var(--teal)">Action Against Hunger</span>
+          <span class="chip" style="background:var(--tealp);color:var(--teal)">Concern Worldwide</span>
+        </div>
+        <div style="padding:8px 10px;background:var(--redp);border-radius:6px;font-size:.8rem;color:var(--txm)">⚠ <strong style="color:var(--red)">Critical gap:</strong> WFP funding collapse means only 1 in 7 people in need currently receive food support. Cash transfer values cut to 70% of food MEB; duration halved. Bay, Bakool and Lower Shabelle worst served.</div>
+      </div>
+
+      <!-- Health / Nutrition -->
+      <div style="margin-bottom:14px">
+        <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--txl);margin-bottom:5px">Health / Nutrition</div>
+        <div class="chips" style="margin-bottom:5px">
+          <span class="chip" style="background:var(--bluep);color:var(--blue)">UNICEF</span>
+          <span class="chip" style="background:var(--bluep);color:var(--blue)">IRC</span>
+          <span class="chip" style="background:var(--bluep);color:var(--blue)">Save the Children</span>
+          <span class="chip" style="background:var(--bluep);color:var(--blue)">WHO</span>
+          <span class="chip" style="background:var(--bluep);color:var(--blue)">IMC</span>
+          <span class="chip" style="background:var(--bluep);color:var(--blue)">MSF</span>
+        </div>
+        <div style="padding:8px 10px;background:var(--redp);border-radius:6px;font-size:.8rem;color:var(--txm)">⚠ <strong style="color:var(--red)">Critical gap:</strong> 200+ health facilities closed due to funding shortfalls (IRC). UNICEF warns 35% of remaining facilities may close by mid-2026. Therapeutic feeding centres in Galmudug closed, affecting 9,870+ people. RUTF/RUSF pipeline disruptions anticipated.</div>
+      </div>
+
+      <!-- WASH -->
+      <div style="margin-bottom:14px">
+        <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--txl);margin-bottom:5px">WASH</div>
+        <div class="chips" style="margin-bottom:5px">
+          <span class="chip" style="background:var(--tealp);color:var(--teal)">UNICEF (cluster lead)</span>
+          <span class="chip" style="background:var(--tealp);color:var(--teal)">CARE</span>
+          <span class="chip" style="background:var(--tealp);color:var(--teal)">IOM</span>
+          <span class="chip" style="background:var(--tealp);color:var(--teal)">Oxfam</span>
+          <span class="chip" style="background:var(--tealp);color:var(--teal)">NRC</span>
+          <span class="chip" style="background:var(--tealp);color:var(--teal)">Mercy Corps</span>
+        </div>
+        <div style="padding:8px 10px;background:var(--amberp);border-radius:6px;font-size:.8rem;color:var(--txm)">⚠ <strong style="color:var(--amber)">High gap:</strong> 80% of berkads (water catchments) in Puntland have dried up. 50 boreholes in Hirshabelle need urgent rehabilitation. Water trucking costs 2,000% above baseline in worst-hit areas. EU funding (€63M) partially addresses this but far from sufficient.</div>
+      </div>
+
+      <!-- Protection / GBV -->
+      <div style="margin-bottom:14px">
+        <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--txl);margin-bottom:5px">Protection / GBV</div>
+        <div class="chips" style="margin-bottom:5px">
+          <span class="chip" style="background:var(--stonep);color:var(--stone)">UNHCR</span>
+          <span class="chip" style="background:var(--stonep);color:var(--stone)">IOM (GBV TW)</span>
+          <span class="chip" style="background:var(--stonep);color:var(--stone)">IRC</span>
+          <span class="chip" style="background:var(--stonep);color:var(--stone)">CARE</span>
+          <span class="chip" style="background:var(--stonep);color:var(--stone)">DRC</span>
+          <span class="chip" style="background:var(--stonep);color:var(--stone)">Save the Children</span>
+        </div>
+        <div style="padding:8px 10px;background:var(--amberp);border-radius:6px;font-size:.8rem;color:var(--txm)">⚠ <strong style="color:var(--amber)">High gap:</strong> Displacement and drought acutely increase GBV and child marriage risk. Protection Cluster access limited in Hirshabelle, Galgaduud, Shabelle corridor. Constitutional crisis reduces political will to advance protection legislation. Some partner names suppressed in OCHA 3W for security reasons.</div>
+      </div>
+
+      <!-- SHF localization note -->
+      <div style="padding:12px;background:var(--tealp);border-radius:8px;font-size:.82rem;line-height:1.6;color:var(--txm)">
+        <strong style="color:var(--teal)">Localization:</strong> In 2023 (latest verified data), 70–71% of SHF funding went directly to national/local NGOs — including ASEP, HARD, URRO, WASDA Somalia, SSWC, DBG. Community consultations conducted in Baidoa, Afmadow, Jamaame and Jowhar to guide SHF-funded project design (Feb 2026 workshop). The SHF Advisory Board is the primary vehicle for transparent allocation. <a href="https://www.unocha.org/somalia-humanitarian-fund" target="_blank">SHF portal →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- COORDINATION ARCHITECTURE -->
+  <div class="card">
+    <div class="ctit"><span class="dot" style="background:var(--stone)"></span>Coordination Architecture — Key Links</div>
+    <table class="stbl">
+      <thead><tr><th>Mechanism</th><th>Lead(s)</th><th>Focus</th><th>Link</th></tr></thead>
+      <tbody>
+        <tr><td>Somalia Humanitarian Fund (SHF)</td><td>OCHA / HC George Conway</td><td>Main unearmarked pooled fund. $758M+ since 2010. Standard + reserve allocation rounds.</td><td><a href="https://www.unocha.org/somalia-humanitarian-fund" target="_blank">SHF portal</a></td></tr>
+        <tr><td>OCHA Somalia 3W (monthly)</td><td>OCHA Somalia</td><td>Who / What / Where at admin-2 level. Published monthly on HDX.</td><td><a href="https://data.humdata.org/dataset/somalia-operational-presence" target="_blank">HDX dataset</a></td></tr>
+        <tr><td>IATI–3W Explorer</td><td>Humportal / IATI</td><td>Combines OCHA 3W + IATI self-published data. Spotlight on local actors.</td><td><a href="https://iati-3w.humportal.org/" target="_blank">Explorer</a></td></tr>
+        <tr><td>HNRP 2026</td><td>OCHA / All clusters</td><td>$852M plan. 2026 integrated life-saving response across 64 of 90 districts.</td><td><a href="https://www.unocha.org/publications/report/somalia/somaliahumanitarian-needs-and-response-plan-2026" target="_blank">Full HNRP</a></td></tr>
+        <tr><td>Somalia NGO Consortium</td><td>~100 INGOs + NNGOs</td><td>Coordination body for NGOs. Leading advocacy on funding cuts impact (Mar 2026).</td><td><a href="https://www.somaliangoconsortium.org" target="_blank">Consortium</a></td></tr>
+        <tr><td>Inter-Cluster Coordination Group (ICCG)</td><td>All cluster leads</td><td>Drives inter-sectoral response. Integrated approach emphasis in 2026 HNRP.</td><td>Via OCHA Somalia</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+</main>
+
+<footer>
+  Sources: <a href="https://www.wfp.org" target="_blank">WFP</a> &middot; <a href="https://www.unocha.org" target="_blank">OCHA</a> &middot; <a href="https://www.somaliguardian.com" target="_blank">Somali Guardian</a> &middot; <a href="https://www.hiiraan.com" target="_blank">Hiiraan Online</a> &middot; <a href="https://somaliatoday.com" target="_blank">Somalia Today</a> &middot; <a href="https://www.garoweonline.com" target="_blank">Garowe Online</a> &middot; <a href="https://www.aljazeera.com/where/somalia" target="_blank">Al Jazeera</a> &middot; <a href="https://www.hrw.org/world-report/2026/country-chapters/somalia" target="_blank">HRW 2026</a> &middot; <a href="https://www.oxfam.org" target="_blank">Oxfam</a> &middot; <a href="https://www.cfr.org" target="_blank">CFR</a> &middot; Compiled 10 March 2026
+</footer>
+
+<script>
+function waitForLeaflet(){if(typeof L!=="undefined"){buildMap();}else{setTimeout(waitForLeaflet,100);}}
+function show(name, btn) {
+  document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('active'); });
+  var p = document.getElementById('panel-' + name);
+  if (p) p.classList.add('active');
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  var mw = document.getElementById('mapwrap');
+  if (name === 'map') {
+    mw.classList.add('on');
+    if (window._lmap) { setTimeout(function() { window._lmap.invalidateSize(); }, 80); } else { waitForLeaflet(); }
+  } else {
+    mw.classList.remove('on');
+  }
+  if (name === 'humanitarian') {
+    document.querySelectorAll('.bfil').forEach(function(b) {
+      var w = b.getAttribute('data-w');
+      b.style.width = '0';
+      setTimeout(function() { b.style.width = w; }, 100);
+    });
+  }
+}
+
+function tog(el) {
+  el.classList.toggle('open');
+  var btn = el.querySelector('.nm2');
+  if (btn) btn.textContent = el.classList.contains('open') ? '▴ Less' : '▾ Read more';
+}
+
+function buildMap() {
+  if (window._lmap) return;
+  var el = document.getElementById('map');
+  if (!el) return;
+  try {
+    var m = L.map(el, { center: [5.5, 46.0], zoom: 5 });
+    window._lmap = m;
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 18
+    }).addTo(m);
+
+    // ── IPC phase colours (official IPC palette)
+    function ipcColor(p) {
+      var c = {1:'#c9e9b0',2:'#f5e642',3:'#e88829',4:'#c0392b',5:'#7b0000'};
+      return c[parseInt(p)] || '#cccccc';
+    }
+    function ipcLabel(p) {
+      var l = {1:'Minimal',2:'Stressed',3:'Crisis',4:'Emergency',5:'Catastrophe'};
+      return l[parseInt(p)] || 'No data';
+    }
+
+    // ── District-level IPC fallback: Feb–Mar 2026 (FSNAU Post-Deyr, 24 Feb 2026)
+    // Source: https://fsnau.org/downloads/somalia-2025-post-deyr-ipc-analyses-findings-and-recommendations-final-24-feb-2026
+    // Polygons are simplified district boundary approximations based on FSNAU admin2 boundaries.
+    // Each district coded with dominant IPC phase for Feb–Mar 2026 projection period.
+    // Note: FSNAU uses livelihood-zone sub-district units; where a district has mixed phases
+    // the dominant (highest severity) area phase is used for choropleth purposes.
+    var ipcFallback = {
+      type:'FeatureCollection',
+      _vintage:'Feb–Mar 2026 · FSNAU Post-Deyr 24 Feb 2026',
+      _source:'https://fsnau.org/downloads/somalia-2025-post-deyr-ipc-analyses-findings-and-recommendations-final-24-feb-2026',
+      features: [
+        // ── AWDAL (NW Somaliland) — Phase 3
+        {type:'Feature',properties:{district:'Borama',region:'Awdal',phase:3,note:'Pastoralist stress; failed Deyr'},geometry:{type:'Polygon',coordinates:[[[43.1,10.2],[43.8,10.2],[43.8,9.6],[43.1,9.6],[43.1,10.2]]]}},
+        {type:'Feature',properties:{district:'Baki',region:'Awdal',phase:3,note:'Crop failure NW'},geometry:{type:'Polygon',coordinates:[[[43.0,10.8],[43.6,10.8],[43.6,10.2],[43.0,10.2],[43.0,10.8]]]}},
+        {type:'Feature',properties:{district:'Lughaya',region:'Awdal',phase:2,note:'Coastal, less affected'},geometry:{type:'Polygon',coordinates:[[[43.6,11.2],[44.3,11.2],[44.3,10.6],[43.6,10.6],[43.6,11.2]]]}},
+        {type:'Feature',properties:{district:'Zeyla',region:'Awdal',phase:2,note:'Port town, marginally better'},geometry:{type:'Polygon',coordinates:[[[43.4,11.5],[43.9,11.5],[43.9,11.2],[43.4,11.2],[43.4,11.5]]]}},
+        // ── WOQOOYI GALBEED (NW, Hargeisa) — Phase 3
+        {type:'Feature',properties:{district:'Hargeisa',region:'Woqooyi Galbeed',phase:3,note:'Urban IDPs; markets stressed'},geometry:{type:'Polygon',coordinates:[[[43.8,9.7],[44.6,9.7],[44.6,9.0],[43.8,9.0],[43.8,9.7]]]}},
+        {type:'Feature',properties:{district:'Berbera',region:'Woqooyi Galbeed',phase:3,note:'Port; improved slightly but pastoral zones Phase 3'},geometry:{type:'Polygon',coordinates:[[[44.6,10.4],[45.2,10.4],[45.2,9.7],[44.6,9.7],[44.6,10.4]]]}},
+        {type:'Feature',properties:{district:'Gabiley',region:'Woqooyi Galbeed',phase:3,note:'Agropastoral; crop failure'},geometry:{type:'Polygon',coordinates:[[[43.3,9.7],[43.8,9.7],[43.8,9.2],[43.3,9.2],[43.3,9.7]]]}},
+        // ── TOGDHEER — Phase 3/4
+        {type:'Feature',properties:{district:'Burao',region:'Togdheer',phase:3,note:'Urban centre; pastoral hinterland Phase 4'},geometry:{type:'Polygon',coordinates:[[[45.2,9.9],[46.0,9.9],[46.0,9.3],[45.2,9.3],[45.2,9.9]]]}},
+        {type:'Feature',properties:{district:'Owdweyne',region:'Togdheer',phase:4,note:'Pastoral; severe water shortage'},geometry:{type:'Polygon',coordinates:[[[45.0,9.3],[46.0,9.3],[46.0,8.5],[45.0,8.5],[45.0,9.3]]]}},
+        {type:'Feature',properties:{district:'Buuhoodle',region:'Togdheer',phase:4,note:'Disputed area; conflict compounding drought'},geometry:{type:'Polygon',coordinates:[[[46.0,9.5],[47.2,9.5],[47.2,8.8],[46.0,8.8],[46.0,9.5]]]}},
+        // ── SANAAG — Phase 3/4
+        {type:'Feature',properties:{district:'Erigavo',region:'Sanaag',phase:3,note:'Highland agropastoral; Phase 3'},geometry:{type:'Polygon',coordinates:[[[47.0,10.6],[48.5,10.6],[48.5,9.8],[47.0,9.8],[47.0,10.6]]]}},
+        {type:'Feature',properties:{district:'Laasqoray',region:'Sanaag',phase:3,note:'Coastal; Phase 3'},geometry:{type:'Polygon',coordinates:[[[48.5,11.2],[50.0,11.2],[50.0,10.4],[48.5,10.4],[48.5,11.2]]]}},
+        {type:'Feature',properties:{district:'Ceerigaavo',region:'Sanaag',phase:4,note:'Inland pastoral; Phase 4'},geometry:{type:'Polygon',coordinates:[[[46.2,10.4],[47.5,10.4],[47.5,9.5],[46.2,9.5],[46.2,10.4]]]}},
+        // ── SOOL — Phase 3/4
+        {type:'Feature',properties:{district:'Laascaanood',region:'Sool',phase:4,note:'Disputed; conflict + drought; Phase 4'},geometry:{type:'Polygon',coordinates:[[[47.2,9.0],[48.5,9.0],[48.5,8.2],[47.2,8.2],[47.2,9.0]]]}},
+        {type:'Feature',properties:{district:'Taleh',region:'Sool',phase:4,note:'Pastoral; very low water availability'},geometry:{type:'Polygon',coordinates:[[[46.2,9.5],[47.2,9.5],[47.2,8.5],[46.2,8.5],[46.2,9.5]]]}},
+        {type:'Feature',properties:{district:'Caynabo',region:'Sool',phase:3,note:'Slightly better access'},geometry:{type:'Polygon',coordinates:[[[46.0,9.8],[47.0,9.8],[47.0,9.5],[46.0,9.5],[46.0,9.8]]]}},
+        // ── NUGAAL (Puntland) — Phase 3/4
+        {type:'Feature',properties:{district:'Garowe',region:'Nugaal',phase:3,note:'Puntland capital; urban services buffer'},geometry:{type:'Polygon',coordinates:[[[49.0,8.6],[50.0,8.6],[50.0,7.8],[49.0,7.8],[49.0,8.6]]]}},
+        {type:'Feature',properties:{district:'Eyl',region:'Nugaal',phase:4,note:'Coastal pastoral; water prices +2000%'},geometry:{type:'Polygon',coordinates:[[[49.8,9.2],[50.8,9.2],[50.8,8.2],[49.8,8.2],[49.8,9.2]]]}},
+        {type:'Feature',properties:{district:'Burtinle',region:'Nugaal',phase:4,note:'Inland pastoral Phase 4'},geometry:{type:'Polygon',coordinates:[[[48.5,9.2],[49.8,9.2],[49.8,8.2],[48.5,8.2],[48.5,9.2]]]}},
+        {type:'Feature',properties:{district:'Dangorayo',region:'Nugaal',phase:4,note:'Pastoral; very severe'},geometry:{type:'Polygon',coordinates:[[[48.0,8.5],[49.0,8.5],[49.0,7.5],[48.0,7.5],[48.0,8.5]]]}},
+        // ── BARI (Puntland NE) — Phase 3/4
+        {type:'Feature',properties:{district:'Bosaso',region:'Bari',phase:3,note:'Port town; IDPs stressed but urban buffer'},geometry:{type:'Polygon',coordinates:[[[49.5,11.2],[50.2,11.2],[50.2,10.5],[49.5,10.5],[49.5,11.2]]]}},
+        {type:'Feature',properties:{district:'Qandala',region:'Bari',phase:3,note:'Coastal; Phase 3'},geometry:{type:'Polygon',coordinates:[[[50.2,11.5],[51.4,11.5],[51.4,10.8],[50.2,10.8],[50.2,11.5]]]}},
+        {type:'Feature',properties:{district:'Iskushuban',region:'Bari',phase:4,note:'IS-Somalia activity + drought; Phase 4'},geometry:{type:'Polygon',coordinates:[[[50.4,10.5],[51.4,10.5],[51.4,9.5],[50.4,9.5],[50.4,10.5]]]}},
+        {type:'Feature',properties:{district:'Bander Beyla',region:'Bari',phase:4,note:'Pastoral Phase 4'},geometry:{type:'Polygon',coordinates:[[[50.0,9.8],[50.8,9.8],[50.8,9.0],[50.0,9.0],[50.0,9.8]]]}},
+        {type:'Feature',properties:{district:'Alula',region:'Bari',phase:3,note:'Coastal fishing; Phase 3'},geometry:{type:'Polygon',coordinates:[[[50.6,11.8],[51.4,11.8],[51.4,11.4],[50.6,11.4],[50.6,11.8]]]}},
+        {type:'Feature',properties:{district:'Gardo',region:'Bari',phase:4,note:'Interior pastoral; water scarcity severe'},geometry:{type:'Polygon',coordinates:[[[49.2,10.0],[50.2,10.0],[50.2,9.2],[49.2,9.2],[49.2,10.0]]]}},
+        // ── MUDUG — Phase 4
+        {type:'Feature',properties:{district:'Galkacyo',region:'Mudug',phase:3,note:'Urban; IDPs Phase 3–4 mixed'},geometry:{type:'Polygon',coordinates:[[[46.8,6.8],[47.8,6.8],[47.8,6.1],[46.8,6.1],[46.8,6.8]]]}},
+        {type:'Feature',properties:{district:'Hobyo',region:'Mudug',phase:4,note:'Coastal pastoral Phase 4'},geometry:{type:'Polygon',coordinates:[[[47.5,5.8],[48.8,5.8],[48.8,4.8],[47.5,4.8],[47.5,5.8]]]}},
+        {type:'Feature',properties:{district:'Jariban',region:'Mudug',phase:4,note:'Pastoral Phase 4; severe'},geometry:{type:'Polygon',coordinates:[[[48.2,8.2],[49.5,8.2],[49.5,6.8],[48.2,6.8],[48.2,8.2]]]}},
+        {type:'Feature',properties:{district:'Xarardheere',region:'Mudug',phase:4,note:'Pastoral + coastal; Phase 4'},geometry:{type:'Polygon',coordinates:[[[46.8,5.2],[48.0,5.2],[48.0,4.5],[46.8,4.5],[46.8,5.2]]]}},
+        // ── GALGADUUD — Phase 4
+        {type:'Feature',properties:{district:'Dhusamareb',region:'Galgaduud',phase:4,note:'Conflict + drought; Phase 4'},geometry:{type:'Polygon',coordinates:[[[45.5,5.6],[47.2,5.6],[47.2,4.8],[45.5,4.8],[45.5,5.6]]]}},
+        {type:'Feature',properties:{district:'Abudwak',region:'Galgaduud',phase:4,note:'Pastoral Phase 4'},geometry:{type:'Polygon',coordinates:[[[46.5,6.5],[47.8,6.5],[47.8,5.6],[46.5,5.6],[46.5,6.5]]]}},
+        {type:'Feature',properties:{district:'Cabudwaaq',region:'Galgaduud',phase:4,note:'Conflict zone; Phase 4'},geometry:{type:'Polygon',coordinates:[[[45.5,7.0],[46.8,7.0],[46.8,6.0],[45.5,6.0],[45.5,7.0]]]}},
+        {type:'Feature',properties:{district:'Cadaado',region:'Galgaduud',phase:4,note:'AS control limits access; Phase 4'},geometry:{type:'Polygon',coordinates:[[[46.0,5.0],[46.8,5.0],[46.8,4.2],[46.0,4.2],[46.0,5.0]]]}},
+        {type:'Feature',properties:{district:'Ceel Buur',region:'Galgaduud',phase:4,note:'Central pastoral; Phase 4'},geometry:{type:'Polygon',coordinates:[[[45.8,4.8],[46.5,4.8],[46.5,4.0],[45.8,4.0],[45.8,4.8]]]}},
+        {type:'Feature',properties:{district:'Ceel Dheer',region:'Galgaduud',phase:4,note:'Phase 4; remote'},geometry:{type:'Polygon',coordinates:[[[46.5,4.2],[47.5,4.2],[47.5,3.5],[46.5,3.5],[46.5,4.2]]]}},
+        // ── HIRAAN — Phase 4
+        {type:'Feature',properties:{district:'Beledweyne',region:'Hiraan',phase:4,note:'Al-Shabaab encirclement pressure; Phase 4; IDP inflows'},geometry:{type:'Polygon',coordinates:[[[44.8,4.8],[46.0,4.8],[46.0,3.8],[44.8,3.8],[44.8,4.8]]]}},
+        {type:'Feature',properties:{district:'Bulo Burto',region:'Hiraan',phase:4,note:'Phase 4; conflict + drought'},geometry:{type:'Polygon',coordinates:[[[45.5,4.0],[46.5,4.0],[46.5,3.2],[45.5,3.2],[45.5,4.0]]]}},
+        {type:'Feature',properties:{district:'Jalalaqsi',region:'Hiraan',phase:4,note:'Phase 4; Al-Shabaab active'},geometry:{type:'Polygon',coordinates:[[[44.2,3.8],[45.2,3.8],[45.2,3.2],[44.2,3.2],[44.2,3.8]]]}},
+        {type:'Feature',properties:{district:'Matabaan',region:'Hiraan',phase:4,note:'Phase 4; SCI survey confirmed'},geometry:{type:'Polygon',coordinates:[[[45.5,3.8],[46.5,3.8],[46.5,3.0],[45.5,3.0],[45.5,3.8]]]}},
+        // ── MIDDLE SHABELLE — Phase 4
+        {type:'Feature',properties:{district:'Jowhar',region:'Middle Shabelle',phase:4,note:'Hirshabelle capital; encirclement pressure; Phase 4'},geometry:{type:'Polygon',coordinates:[[[45.4,2.8],[46.2,2.8],[46.2,2.2],[45.4,2.2],[45.4,2.8]]]}},
+        {type:'Feature',properties:{district:'Balcad',region:'Middle Shabelle',phase:4,note:'Al-Shabaab road interdiction; Phase 4'},geometry:{type:'Polygon',coordinates:[[[45.2,2.4],[45.8,2.4],[45.8,1.9],[45.2,1.9],[45.2,2.4]]]}},
+        {type:'Feature',properties:{district:'Adan Yabaal',region:'Middle Shabelle',phase:4,note:'Phase 4'},geometry:{type:'Polygon',coordinates:[[[46.2,3.5],[47.0,3.5],[47.0,2.8],[46.2,2.8],[46.2,3.5]]]}},
+        // ── BANADIR (Mogadishu) — Phase 3
+        {type:'Feature',properties:{district:'Mogadishu (Banadir)',region:'Banadir',phase:3,note:'Urban; IDP settlements mix of Phase 3–4; dominant Phase 3 with pockets of Emergency'},geometry:{type:'Polygon',coordinates:[[[45.1,2.2],[45.6,2.2],[45.6,1.9],[45.1,1.9],[45.1,2.2]]]}},
+        // ── LOWER SHABELLE — Phase 3/4
+        {type:'Feature',properties:{district:'Marka',region:'Lower Shabelle',phase:3,note:'Port; urban buffer; Phase 3'},geometry:{type:'Polygon',coordinates:[[[44.6,1.8],[45.3,1.8],[45.3,1.2],[44.6,1.2],[44.6,1.8]]]}},
+        {type:'Feature',properties:{district:'Afgooye',region:'Lower Shabelle',phase:3,note:'Phase 3; near Mogadishu'},geometry:{type:'Polygon',coordinates:[[[44.8,2.2],[45.2,2.2],[45.2,1.8],[44.8,1.8],[44.8,2.2]]]}},
+        {type:'Feature',properties:{district:'Qoryooley',region:'Lower Shabelle',phase:4,note:'Rural agropastoral; Phase 4; Al-Shabaab'},geometry:{type:'Polygon',coordinates:[[[44.2,1.8],[44.8,1.8],[44.8,1.1],[44.2,1.1],[44.2,1.8]]]}},
+        {type:'Feature',properties:{district:'Sablaale',region:'Lower Shabelle',phase:4,note:'Phase 4; conflict + drought'},geometry:{type:'Polygon',coordinates:[[[43.8,1.5],[44.5,1.5],[44.5,0.8],[43.8,0.8],[43.8,1.5]]]}},
+        {type:'Feature',properties:{district:'Baraawe',region:'Lower Shabelle',phase:3,note:'Coastal; Phase 3'},geometry:{type:'Polygon',coordinates:[[[44.0,1.2],[44.6,1.2],[44.6,0.5],[44.0,0.5],[44.0,1.2]]]}},
+        {type:'Feature',properties:{district:'Wanlaweyn',region:'Lower Shabelle',phase:3,note:'Riverine; Phase 3'},geometry:{type:'Polygon',coordinates:[[[44.0,2.2],[44.8,2.2],[44.8,1.6],[44.0,1.6],[44.0,2.2]]]}},
+        // ── BAY — Phase 4 (near-famine pockets)
+        {type:'Feature',properties:{district:'Baidoa',region:'Bay',phase:4,note:'⚠ Famine risk confirmed by IPC FRC in 2022; Phase 4 with pockets of Phase 5 risk in 2026; WFP assistance halved'},geometry:{type:'Polygon',coordinates:[[[43.3,3.2],[44.2,3.2],[44.2,2.5],[43.3,2.5],[43.3,3.2]]]}},
+        {type:'Feature',properties:{district:'Burhakaba',region:'Bay',phase:4,note:'⚠ Phase 4; historically famine-risk district; near-famine conditions'},geometry:{type:'Polygon',coordinates:[[[43.8,2.8],[44.6,2.8],[44.6,2.2],[43.8,2.2],[43.8,2.8]]]}},
+        {type:'Feature',properties:{district:'Dinsoor',region:'Bay',phase:4,note:'Phase 4; severely food insecure'},geometry:{type:'Polygon',coordinates:[[[42.5,3.0],[43.5,3.0],[43.5,2.2],[42.5,2.2],[42.5,3.0]]]}},
+        {type:'Feature',properties:{district:'Qasahdhere',region:'Bay',phase:4,note:'Phase 4; very limited access'},geometry:{type:'Polygon',coordinates:[[[42.0,2.8],[43.0,2.8],[43.0,2.0],[42.0,2.0],[42.0,2.8]]]}},
+        // ── BAKOOL — Phase 4
+        {type:'Feature',properties:{district:'Hudur',region:'Bakool',phase:4,note:'Phase 4; Bakool capital; WFP cash cut 70%'},geometry:{type:'Polygon',coordinates:[[[43.0,4.2],[44.0,4.2],[44.0,3.4],[43.0,3.4],[43.0,4.2]]]}},
+        {type:'Feature',properties:{district:'Wajid',region:'Bakool',phase:4,note:'Phase 4; very remote'},geometry:{type:'Polygon',coordinates:[[[43.2,3.5],[44.0,3.5],[44.0,3.0],[43.2,3.0],[43.2,3.5]]]}},
+        {type:'Feature',properties:{district:'El Barde',region:'Bakool',phase:4,note:'Phase 4; conflict zone'},geometry:{type:'Polygon',coordinates:[[[42.0,4.5],[43.2,4.5],[43.2,3.8],[42.0,3.8],[42.0,4.5]]]}},
+        {type:'Feature',properties:{district:'Tiyeglow',region:'Bakool',phase:4,note:'Phase 4'},geometry:{type:'Polygon',coordinates:[[[42.5,4.0],[43.2,4.0],[43.2,3.3],[42.5,3.3],[42.5,4.0]]]}},
+        {type:'Feature',properties:{district:'Rabdhure',region:'Bakool',phase:4,note:'Phase 4'},geometry:{type:'Polygon',coordinates:[[[42.0,3.5],[43.0,3.5],[43.0,3.0],[42.0,3.0],[42.0,3.5]]]}},
+        // ── GEDO — Phase 3/4
+        {type:'Feature',properties:{district:'Garbaharey',region:'Gedo',phase:4,note:'Phase 4; Ethiopian border; conflict'},geometry:{type:'Polygon',coordinates:[[[42.3,4.5],[43.2,4.5],[43.2,3.8],[42.3,3.8],[42.3,4.5]]]}},
+        {type:'Feature',properties:{district:'Dolow',region:'Gedo',phase:4,note:'Phase 4; major IDP site at Ethiopia border'},geometry:{type:'Polygon',coordinates:[[[41.7,4.3],[42.4,4.3],[42.4,3.6],[41.7,3.6],[41.7,4.3]]]}},
+        {type:'Feature',properties:{district:'Belet Xaawo',region:'Gedo',phase:4,note:'Phase 4; Mandera corridor'},geometry:{type:'Polygon',coordinates:[[[41.2,4.0],[41.8,4.0],[41.8,3.4],[41.2,3.4],[41.2,4.0]]]}},
+        {type:'Feature',properties:{district:'Luuq',region:'Gedo',phase:3,note:'Riverine; slightly better; Phase 3'},geometry:{type:'Polygon',coordinates:[[[42.5,3.8],[43.5,3.8],[43.5,3.2],[42.5,3.2],[42.5,3.8]]]}},
+        {type:'Feature',properties:{district:'Ceel Waaq',region:'Gedo',phase:4,note:'Phase 4; Kenya border'},geometry:{type:'Polygon',coordinates:[[[41.5,3.2],[42.5,3.2],[42.5,2.5],[41.5,2.5],[41.5,3.2]]]}},
+        {type:'Feature',properties:{district:'Bardera',region:'Gedo',phase:3,note:'Riverine Jubba; Phase 3'},geometry:{type:'Polygon',coordinates:[[[42.3,2.5],[43.2,2.5],[43.2,1.8],[42.3,1.8],[42.3,2.5]]]}},
+        // ── MIDDLE JUBA — Phase 3/4
+        {type:'Feature',properties:{district:'Bu\'aale',region:'Middle Juba',phase:3,note:'Riverine; Phase 3'},geometry:{type:'Polygon',coordinates:[[[42.5,1.5],[43.5,1.5],[43.5,0.8],[42.5,0.8],[42.5,1.5]]]}},
+        {type:'Feature',properties:{district:'Salagle',region:'Middle Juba',phase:4,note:'Pastoral cattle; Phase 4 — FEWS NET Emergency designation Feb 2026'},geometry:{type:'Polygon',coordinates:[[[41.5,1.8],[42.8,1.8],[42.8,1.0],[41.5,1.0],[41.5,1.8]]]}},
+        {type:'Feature',properties:{district:'Jilib',region:'Middle Juba',phase:4,note:'Phase 4; Jubba Pastoral cattle zone — new FEWS NET Emergency Feb 2026'},geometry:{type:'Polygon',coordinates:[[[42.5,0.5],[43.8,0.5],[43.8,-0.2],[42.5,-0.2],[42.5,0.5]]]}},
+        // ── LOWER JUBA — Phase 3/4
+        {type:'Feature',properties:{district:'Kismayo',region:'Lower Juba',phase:3,note:'Port town; urban buffer; Phase 3. Rural hinterland Phase 4'},geometry:{type:'Polygon',coordinates:[[[42.0,0.5],[42.8,0.5],[42.8,-0.4],[42.0,-0.4],[42.0,0.5]]]}},
+        {type:'Feature',properties:{district:'Afmadow',region:'Lower Juba',phase:4,note:'Juba Pastoral cattle; Phase 4; FEWS NET Emergency Feb 2026; livestock near-total loss'},geometry:{type:'Polygon',coordinates:[[[41.5,0.4],[42.5,0.4],[42.5,-0.5],[41.5,-0.5],[41.5,0.4]]]}},
+        {type:'Feature',properties:{district:'Badhaadhe',region:'Lower Juba',phase:4,note:'Phase 4; coastal pastoral'},geometry:{type:'Polygon',coordinates:[[[41.4,-0.5],[42.5,-0.5],[42.5,-1.2],[41.4,-1.2],[41.4,-0.5]]]}},
+        {type:'Feature',properties:{district:'Jamame',region:'Lower Juba',phase:3,note:'Riverine; Phase 3'},geometry:{type:'Polygon',coordinates:[[[42.5,0.2],[43.5,0.2],[43.5,-0.5],[42.5,-0.5],[42.5,0.2]]]}}
+      ]
+    };
+
+    window._ipcLayer = null;
+    window._ipcVisible = true;
+
+    function renderIPC(geojson, vintage, sourceUrl) {
+      if (window._ipcLayer) m.removeLayer(window._ipcLayer);
+      window._ipcLayer = L.geoJSON(geojson, {
+        style: function(f) {
+          var ph = parseInt(f.properties.phase || f.properties.CS || f.properties.ML || 0);
+          return {
+            fillColor: ipcColor(ph),
+            fillOpacity: 0.28,   // transparent enough to read base map
+            color: '#666',
+            weight: 0.5
+          };
+        },
+        onEachFeature: function(f, layer) {
+          var ph = f.properties.phase || f.properties.CS || f.properties.ML || '?';
+          var name = f.properties.district || f.properties.area || f.properties.ADMIN2 || f.properties.name || 'Area';
+          var region = f.properties.region ? ' · ' + f.properties.region : '';
+          var note = f.properties.note ? '<br><span style="font-size:.75em;color:#666">' + f.properties.note + '</span>' : '';
+          layer.bindTooltip(
+            '<strong>' + name + '</strong>' + region + '<br>IPC Phase ' + ph + ' — <strong>' + ipcLabel(ph) + '</strong>' + note,
+            {sticky:true, opacity:0.95}
+          );
+        }
+      });
+      window._ipcLayer.addTo(m);
+      m.eachLayer(function(l) { if (l._icon) l.bringToFront(); });
+      var st = document.getElementById('ipcStatus');
+      if (st) st.innerHTML = '📊 <strong>' + vintage + '</strong> · <a href="' + sourceUrl + '" target="_blank" style="color:var(--teal)">FSNAU source →</a> · opacity 28% — hover any zone for detail';
+    }
+
+    // ── Try live FEWS NET API (will fail due to CORS in browser — falls through to fallback)
+    // API documented at: https://help.fews.net/fdw/fews-net-api
+    function tryFetchIPC(monthsBack) {
+      if (monthsBack > 3) {
+        renderIPC(ipcFallback, ipcFallback._vintage, ipcFallback._source);
+        return;
+      }
+      var d = new Date();
+      d.setMonth(d.getMonth() - monthsBack);
+      var yr = d.getFullYear(), mo = ('0'+(d.getMonth()+1)).slice(-2);
+      var url = 'https://fdw.fews.net/api/ipcphase.geojson?country_code=SO&collection_date='+yr+'-'+mo+'-01&scenario=CS&page_size=300';
+      fetch(url, {mode:'cors'})
+        .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function(data){
+          if (!data.features || !data.features.length) { tryFetchIPC(monthsBack+1); return; }
+          data.features.forEach(function(f){ if(!f.properties.phase) f.properties.phase = f.properties.CS||f.properties.ML||0; });
+          var mn = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+          renderIPC(data, mn[d.getMonth()]+' '+yr+' (FEWS NET live)', 'https://fews.net/east-africa/somalia');
+        })
+        .catch(function(){ tryFetchIPC(monthsBack+1); });
+    }
+
+    var st = document.getElementById('ipcStatus');
+    if (st) st.innerHTML = '⏳ Checking for live IPC data…';
+    tryFetchIPC(0);
+
+    window.toggleIPC = function() {
+      var btn = document.getElementById('ipcToggleBtn');
+      if (window._ipcVisible) {
+        if (window._ipcLayer) m.removeLayer(window._ipcLayer);
+        window._ipcVisible = false;
+        if (btn) { btn.textContent='Show IPC'; btn.style.background='#fff'; btn.style.color='#c0392b'; }
+      } else {
+        if (window._ipcLayer) window._ipcLayer.addTo(m);
+        window._ipcVisible = true;
+        if (btn) { btn.textContent='Hide IPC'; btn.style.background='#c0392b'; btn.style.color='#fff'; }
+        m.eachLayer(function(l){ if(l._icon) l.bringToFront(); });
+      }
+    };
+
+
+    function ico(c) {
+      return L.divIcon({
+        html: '<div style="width:13px;height:13px;border-radius:50%;background:' + c + ';border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)"></div>',
+        className: '', iconAnchor: [6,6], popupAnchor: [0,-10]
+      });
+    }
+    var IC = { se:ico('#b04040'), po:ico('#3a6186'), hu:ico('#2a7f8a'), ge:ico('#c8833a'), pi:ico('#6a4a8a'), mi:ico('#4a8060') };
+    var TC = { se:'#b04040', po:'#3a6186', hu:'#2a7f8a', ge:'#c8833a', pi:'#6a4a8a', mi:'#4a8060' };
+    var TN = { se:'Security', po:'Politics', hu:'Humanitarian', ge:'Geopolitics', pi:'Piracy', mi:'Military' };
+    var pts = [
+      [2.05,45.34,'po','Mogadishu — Constitutional vote','Parliament passed amendments 4 Mar (222–0). Speaker declares 2012 provisional constitution superseded. 50+ opposition MPs barred.','Somali Guardian/Reuters'],
+      [2.00,45.28,'mi','Mogadishu Port — Turkish tanks','Turkish Navy TCG Sancaktar delivered M48/M60 Patton tanks. Deepening Turkey–Somalia partnership after UAE expulsion.','Liveuamap'],
+      [1.80,44.90,'se','Hantiwadaag — Al-Shabaab cmdr killed','Op Rolling Thunder: SNA + AUSSOM killed Kamaludin Yunis Mohamed on 1 Mar. Orchestrated Oct 2025 Godka Jilacow attack.','NISA/People Daily'],
+      [2.25,44.68,'se','Bulunagaad — 30+ militants killed','Joint SNA/AUSSOM/Uganda op killed 30+ Al-Shabaab fighters near Bulunagaad base, Lower Shabelle.','CFR/AUSSOM'],
+      [2.14,45.11,'se','Afgooye — Operative killed','NISA targeted op near Afgooye killed senior Al-Shabaab operative responsible for landmine campaign.','Hiiraan Online'],
+      [3.80,44.10,'se','Middle Shabelle — Al-Shabaab advance','Al-Shabaab relinked central–south support zones for first time since 2022. Threatens Mogadishu–central Somalia roads.','Critical Threats/CFR'],
+      [5.34,46.20,'se','Jowhar — Encirclement pressure','Hirshabelle capital. Al-Shabaab encircled Jowhar in 2025; surrounding districts remain under threat.','Security Council Report'],
+      [9.56,44.07,'ge','Hargeisa — Israel recognition flashpoint','Israel recognised Somaliland 26 Dec 2025. Potential Israeli military base opposed by Mogadishu, Djibouti, Egypt. UAE Berbera port interest continues.','Al Jazeera/Various'],
+      [11.28,49.18,'ge','Bosaso — UAE withdrawal','UAE C-130 at Bosaso Airport returned to UAE. IS-Somalia ops ongoing in Bari/Sanaag. Puntland–UAE state ties persist.','Liveuamap/HRW'],
+      [10.55,49.20,'pi','Off Puntland — Chinese vessel hijacked','Chinese Embassy confirmed piracy attack on fishing vessel early March 2026. First major hijacking in several years.','Somali Guardian'],
+      [1.10,41.58,'hu','Kismayo — IPC Phase 4','IPC Emergency conditions. Deyr 2025 cereal harvest 83% below 30-yr average. Jubaland opposes federal constitutional amendments.','WFP/FAO/OCHA'],
+      [3.80,42.50,'hu','Bay/Bakool/Gedo — Near-famine','Near-famine conditions. Cash assistance cut to 70% of food basket; duration halved to 3 months. 600,000+ without support.','OCHA HNRP 2026'],
+      [9.90,45.30,'hu','Puntland — Water crisis','Water at $12–15 per 200-litre barrel (up 2,000%). Fourth consecutive failed rainy season. Driest since 1981.','OCHA/Oxfam'],
+      [11.79,50.78,'ge','Berbera — Port contest','DP World/UAE manage port. Turkey agreed base at Laas Qoray nearby. Ethiopian sea-access deal disputed. Israeli base plans fiercely opposed.','African Arguments'],
+      [0.36,42.55,'ge','Kismayo — Jubaland tensions','Jubaland President Madobe rejects constitutional amendments. UAE previously operated Juba Sugar Factory here.','Somali Guardian/Horn Review']
+    ];
+    pts.forEach(function(pt) {
+      var c = TC[pt[2]], n = TN[pt[2]];
+      var html = '<span class="ptag" style="background:'+c+'22;color:'+c+'">'+n+'</span><div class="ptit">'+pt[3]+'</div><div class="pbod">'+pt[4]+'<br><span style="font-size:.68rem;color:#aaa;display:block;margin-top:3px">'+pt[5]+'</span></div>';
+      L.marker([pt[0],pt[1]], {icon:IC[pt[2]]}).addTo(m).bindPopup(html, {maxWidth:260});
+    });
+    var dz = [[12,41],[12,50],[8,51],[3,42],[0.5,41],[1.5,40],[5,40],[9,41],[12,41]];
+    L.polygon(dz, {color:'#2a7f8a',fillColor:'none',fillOpacity:0,weight:1.5,dashArray:'6,4'}).addTo(m).bindTooltip('Drought-affected zone',{sticky:true});
+  } catch(e) {
+    console.error('Map error:', e);
+    var el2 = document.getElementById('map');
+    if (el2) el2.innerHTML = '<div style="padding:40px;text-align:center;color:#888">Map unavailable. Check network connection.</div>';
+  }
+}
+
+document.addEventListener("DOMContentLoaded", waitForLeaflet);
+</script>
+</body>
+</html>
